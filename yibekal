@@ -1,0 +1,62 @@
+
+---
+
+## 5. Java source skeletons
+
+> Make folders first: `src/main/java/com/yourname/tcpudp/`
+
+### 5.1 `TcpServer.java`
+
+```java
+package com.yourname.tcpudp;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+/**
+ * Simple single-client TCP echo server.
+ */
+public class TcpServer {
+
+    public static void main(String[] args) {
+        int port = 5000;
+        if (args.length >= 1) {
+            port = Integer.parseInt(args[0]);
+        }
+
+        System.out.println("[TCP SERVER] Starting on port " + port + "...");
+
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("[TCP SERVER] Waiting for client...");
+            Socket clientSocket = serverSocket.accept();
+            System.out.println("[TCP SERVER] Client connected from " +
+                    clientSocket.getInetAddress() + ":" + clientSocket.getPort());
+
+            try (BufferedReader in = new BufferedReader(
+                    new InputStreamReader(clientSocket.getInputStream()));
+                 PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
+                String line;
+                while ((line = in.readLine()) != null) {
+                    System.out.println("[TCP SERVER] Received: " + line);
+                    if ("exit".equalsIgnoreCase(line.trim())) {
+                        out.println("Goodbye!");
+                        break;
+                    }
+                    out.println("Echo: " + line);
+                }
+            }
+
+            System.out.println("[TCP SERVER] Client disconnected.");
+        } catch (IOException e) {
+            System.err.println("[TCP SERVER] Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        System.out.println("[TCP SERVER] Server stopped.");
+    }
+}
